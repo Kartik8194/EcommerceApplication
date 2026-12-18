@@ -11,4 +11,6 @@ public interface UserService {
     public UserResponse updateUser(Long id, UserUpdateRequest updateRequest);
 
     public UserResponse getUserById(Long id);
+
+    public UserResponse getUserByEmail(String email);
 }

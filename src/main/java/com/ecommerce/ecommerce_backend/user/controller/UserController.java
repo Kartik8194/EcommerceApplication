@@ -9,6 +9,8 @@ import com.ecommerce.ecommerce_backend.user.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -47,5 +49,14 @@ public class UserController {
 
         return ResponseEntity.status(HttpStatus.OK).
                 body(ApiResponse.success("User updated successfully", response));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<UserResponse>> getCurrentUser(
+            @AuthenticationPrincipal UserDetails userDetails){
+
+        UserResponse response = userService.getUserByEmail(userDetails.getUsername());
+
+        return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.success("User found successfully", response));
     }
 }
