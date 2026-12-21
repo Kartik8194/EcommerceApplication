@@ -48,7 +48,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional(readOnly = true)
     public ProductResponseDto getProductById(Long id){
 
-        Product product = repo.findById(id).orElseThrow(() ->
+        Product product = repo.findByIdAndIsDeletedFalse(id).orElseThrow(() ->
                 new ResourceNotFoundException("product not found"));
 
         return mapper.toResponse(product);
@@ -58,7 +58,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional(readOnly = true)
     public Page<ProductResponseDto> getAllProducts(Pageable pageable) {
 
-        Page<Product> productPage = repo.findAll(pageable);
+        Page<Product> productPage = repo.findAllByIsDeletedFalse(pageable);
 
         return productPage.map(mapper::toResponse);
     }
@@ -91,6 +91,7 @@ public class ProductServiceImpl implements ProductService {
                         new ResourceNotFoundException("Product not found")
                 );
 
-        repo.delete(product);
+        product.setDeleted(true);
+        repo.save(product);
     }
 }
